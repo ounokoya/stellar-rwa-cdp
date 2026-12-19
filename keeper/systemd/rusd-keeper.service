@@ -1,0 +1,9 @@
+[Unit]
+Description=rUSD keeper: refresh the demo TBILL price, then liquidate troves under 110 %
+After=network-online.target
+
+[Service]
+Type=oneshot
+Nice=10
+Environment=PATH=%h/.local/bin:%h/.cargo/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=@REPO@/keeper/keeper.sh --price
