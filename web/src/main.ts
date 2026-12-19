@@ -571,7 +571,7 @@ function wire() {
 }
 
 async function main() {
-  cfg = await (await fetch("/config.json")).json();
+  cfg = await (await fetch(`${import.meta.env.BASE_URL}config.json`)).json();
   $<HTMLAnchorElement>("explorer").href = `${EXPLORER}/contract/${cfg.vault}`;
   c = await clients();
   wire();

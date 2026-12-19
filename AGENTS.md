@@ -12,7 +12,8 @@ The contracts are already deployed on testnet (ids in `deployments/testnet.env`,
 cd web && npm install && npm run dev    # http://localhost:5174
 ```
 
-No wallet is needed to read the system and the troves list. To act (open a trove, deposit, redeem), use Freighter or
+The same page is published on GitHub Pages (https://ounokoya.github.io/stellar-rwa-cdp/) by
+`.github/workflows/pages.yml` on every push to `main`. No wallet is needed to read the system and the troves list. To act (open a trove, deposit, redeem), use Freighter or
 Varial set to testnet. Development only: `http://localhost:5174/?as=<G… address>` shows the page as that account
 would see it, read-only (nothing can be signed; the production build strips it).
 
