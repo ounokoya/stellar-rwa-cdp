@@ -11,6 +11,8 @@ stablecoin designs on Ethereum, as Soroban smart contracts. You deposit a tokeni
 - **Held at $1:** anyone can always redeem 1 rUSD for $1 of collateral, taken from the riskiest troves first.
 - **No admin:** once deployed and wired, nobody controls the vault, the token or the stability pool.
 
+**Demo video (2 min 47):** https://youtu.be/GnW2rmFGElw
+
 > **Testnet demo, not audited.** The collateral is `TBILL`, a test asset, and its price is pushed by a demo oracle.
 > Do not use with real funds.
 
