@@ -1,0 +1,41 @@
+# rUSD keeper on k3s: every hour, re-push the demo TBILL price (the vault refuses prices older than 4 hours),
+# then liquidate troves under 110 %. Own namespace, memory capped; the identities come from the secret
+# `stellar-identities` (deployer.toml, keeper.toml from `stellar keys`), created by deploy.sh, never stored here.
+apiVersion: v1
+kind: Namespace
+metadata: { name: rusd }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: keeper, namespace: rusd }
+spec:
+  schedule: "5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: keeper
+              image: docker.io/rusd/keeper:0.1.0
+              imagePullPolicy: Never
+              args: ["--price"]
+              resources:
+                requests: { cpu: 20m, memory: 64Mi }
+                limits: { cpu: 500m, memory: 128Mi }
+              volumeMounts:
+                - { name: identities, mountPath: /root/.config/stellar/identity, readOnly: true }
+          volumes:
+            - name: identities
+              secret: { secretName: stellar-identities, defaultMode: 0400 }
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: { name: memory, namespace: rusd }
+spec:
+  hard: { limits.memory: 256Mi, requests.memory: 128Mi }

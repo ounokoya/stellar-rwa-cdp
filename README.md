@@ -106,9 +106,10 @@ P1_SUITES=300 cargo test --release -p vault p1_   # the full random run (about 1
 # 4. Run the liquidation bot (every 30 s; --once for a single round)
 ./keeper/keeper.sh
 #    The vault refuses prices older than 4 hours. --price re-pushes the last price, then runs one round;
-#    the systemd user timer in keeper/systemd/ does that every hour (the live testnet demo uses it):
+#    a systemd user timer (keeper/systemd/) or a k3s CronJob (keeper/k8s/) does that every hour:
 sed "s|@REPO@|$PWD|" keeper/systemd/rusd-keeper.service > ~/.config/systemd/user/rusd-keeper.service
 cp keeper/systemd/rusd-keeper.timer ~/.config/systemd/user/ && systemctl --user enable --now rusd-keeper.timer
+#    or as a k3s CronJob (the live testnet demo runs this way): SERVER=root@<host> keeper/k8s/deploy.sh
 
 # 5. Web app (Freighter/Varial wallet on testnet)
 cd web && npm install && npm run dev   # http://localhost:5174 (dev only: ?as=G… shows the page as that account, read-only)

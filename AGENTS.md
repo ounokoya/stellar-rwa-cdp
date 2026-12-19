@@ -52,6 +52,7 @@ scripts/
 keeper/
   keeper.sh         liquidation bot (loop, --once, or --price: refresh the demo price, then one round)
   systemd/          user timer that runs `keeper.sh --price` every hour
+  k8s/              the same as a k3s CronJob (image, namespace `rusd`, deploy.sh); runs the live demo
 web/                Vite + TypeScript page, no framework: src/main.ts (logic), src/style.css, index.html
 deployments/        contract ids and demo transaction log (public data only)
 ```
