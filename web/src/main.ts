@@ -1,5 +1,5 @@
 import { contract, rpc, Asset, Operation, TransactionBuilder, BASE_FEE } from "@stellar/stellar-sdk";
-import { requestAccess, signTransaction, getNetwork } from "@stellar/varial-sdk";
+import { isConnected, requestAccess, signTransaction, getNetwork } from "@stellar/varial-sdk";
 
 /** Written by scripts/deploy.sh into web/public/config.json. */
 type Config = {
@@ -471,17 +471,37 @@ async function addTrustline() {
   }
 }
 
+const WALLET_URL = "https://varialwallet.com/";
+
 async function connect() {
-  const a = await requestAccess();
-  if (a.error) return void toast("bad", "Wallet not connected", explain(a.error.message));
-  const n = await getNetwork();
-  if (n.networkPassphrase !== cfg.networkPassphrase) toast("bad", "Wrong network", `Your wallet is on ${n.network}: switch it to testnet.`);
-  me = a.address;
-  $("connect").hidden = true;
-  $("wallet").hidden = false;
-  $("wallet-addr").textContent = short(me);
-  c = await clients(me);
-  await refresh();
+  const buttons = [$<HTMLButtonElement>("connect"), document.querySelector<HTMLButtonElement>("[data-connect]")!];
+  buttons.forEach((b) => {
+    b.disabled = true;
+    b.textContent = "Connecting…";
+  });
+  try {
+    // Without the extension, requestAccess never answers: check first (isConnected gives up after 2 s).
+    const ext = await isConnected();
+    if (!ext.isConnected) {
+      toast("bad", "No Stellar wallet found", `Install the <a href="${WALLET_URL}" target="_blank" rel="noopener">Varial wallet</a> (formerly Freighter) in this browser, set it to testnet, then reload the page.`);
+      return;
+    }
+    const a = await requestAccess();
+    if (a.error) return void toast("bad", "Wallet not connected", explain(a.error.message));
+    const n = await getNetwork();
+    if (n.networkPassphrase !== cfg.networkPassphrase) toast("bad", "Wrong network", `Your wallet is on ${n.network}: switch it to testnet.`);
+    me = a.address;
+    $("connect").hidden = true;
+    $("wallet").hidden = false;
+    $("wallet-addr").textContent = short(me);
+    c = await clients(me);
+    await refresh();
+  } finally {
+    buttons.forEach((b) => {
+      b.disabled = false;
+      b.textContent = "Connect wallet";
+    });
+  }
 }
 
 function submit(form: HTMLElement) {
